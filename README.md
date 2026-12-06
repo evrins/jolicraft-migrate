@@ -39,7 +39,8 @@ scripts/build.sh
 scripts/build_spooky.sh
 
 # 装进游戏
-scripts/install.sh                      # 默认 Fabulously Optimized
+scripts/install.sh                      # 默认装 Jolicraft 成品
+scripts/install.sh dist/spookyjolicraft_26.3.zip   # 指定成品包
 MC_INSTANCE="/path/to/instance" scripts/install.sh
 
 # 换目标版本时刷新参考资源
