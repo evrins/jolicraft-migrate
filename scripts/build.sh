@@ -1,23 +1,24 @@
 #!/usr/bin/env bash
-# 以 dist/ 里的成品包为基础，重跑一遍全部迁移步骤并重新打包。
-# 流程是幂等的：已经在包里的 sprite 会被同样的坐标重新裁一次，结果不变。
+# 以 jolicraft/（1.20 原始包，可编辑工作树）为基础，重跑全部迁移步骤并打包到 dist/。
+# 成品包不入库、也不作为下一次的输入：每次都从原始包重建，结果只取决于 jolicraft/ 与 vendor/refs/。
 #
 # 依赖：vendor/refs/gui263（目标版本）、vendor/refs/gui1201（旧图集来源）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BASE="$ROOT/dist/Jolicraft-16x-26.3.zip"
+BASE="$ROOT/jolicraft"
+OUT="$ROOT/dist/Jolicraft-16x-26.3.zip"
 NEW="$ROOT/vendor/refs/gui263"
 OLD="$ROOT/vendor/refs/gui1201"
 WORK="$ROOT/build/work"
 PY="$ROOT/.venv/bin/python"
 
-for p in "$BASE" "$NEW" "$OLD"; do
+for p in "$BASE/assets" "$NEW" "$OLD"; do
   [ -e "$p" ] || { echo "缺少 $p（参考资源请先跑 scripts/fetch_refs.sh）" >&2; exit 1; }
 done
 
 rm -rf "$WORK"; mkdir -p "$WORK"
-unzip -q -o "$BASE" -d "$WORK"
+rsync -a --exclude='.DS_Store' --exclude='Thumbs.db' --exclude='desktop.ini' "$BASE/" "$WORK/"
 cd "$WORK"
 
 GUI=assets/minecraft/textures/gui
@@ -40,7 +41,8 @@ sys.argv = ['x','tree',
   '--exclude','toast/right_click.png',
   '--summary']
 from jolicraft_migrate import main; main()
-" | head -8
+" > "$ROOT/build/tree.log" 2>&1
+head -8 "$ROOT/build/tree.log"
 
 echo "== 3. 裁掉新版已不采样的残留像素"
 "$PY" -c "
@@ -63,9 +65,10 @@ from jolicraft_migrate import main; main()
 
 echo "== 5. 打包"
 cd "$WORK"
-rm -f "$BASE"
-zip -q -r -X "$BASE" . -x '.*' -x '__MACOSX/*'
+mkdir -p "$(dirname "$OUT")"
+rm -f "$OUT"
+zip -q -r -X "$OUT" . -x '.*' -x '*/.*' -x '__MACOSX/*' -x 'Thumbs.db' -x '*/Thumbs.db'
 cd "$ROOT"
-unzip -t "$BASE" >/dev/null && echo "zip 完整性 OK"
-echo "大小 $(ls -lh "$BASE" | awk '{print $5}')  文件 $(unzip -l "$BASE" | tail -1 | awk '{print $2}')  sprite $(unzip -l "$BASE" | grep -c 'gui/sprites/.*\.png')"
-echo "md5 $(md5 -q "$BASE" 2>/dev/null || md5sum "$BASE" | cut -d' ' -f1)"
+unzip -t "$OUT" >/dev/null && echo "zip 完整性 OK"
+echo "大小 $(ls -lh "$OUT" | awk '{print $5}')  文件 $(unzip -l "$OUT" | tail -1 | awk '{print $2}')  sprite $(unzip -l "$OUT" | grep -c 'gui/sprites/.*\.png')"
+echo "md5 $(md5 -q "$OUT" 2>/dev/null || md5sum "$OUT" | cut -d' ' -f1)"
