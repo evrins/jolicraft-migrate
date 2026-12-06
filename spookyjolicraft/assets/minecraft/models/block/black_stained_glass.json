@@ -1,0 +1,7 @@
+{
+    "parent": "block/cube_column",
+    "textures": {
+        "end": "block/glasstop/black_stained_glass",
+        "side": "block/black_stained_glass"
+    }
+}

@@ -9,13 +9,15 @@
 ```
 src/jolicraft_migrate/   迁移逻辑（hud / tree / verify / trim / missing / advancements）
 jolicraft/               原始包（1.20）解压后的可编辑工作树，改动先落这里再打包
+spookyjolicraft/         万圣节版（1.14 时代，pack_format 4）的可编辑工作树
 scripts/pack.sh          把 jolicraft/ 打成 dist/jolicraft_<id>.zip
-scripts/fetch_refs.sh    下载两版客户端，抽出 vendor/refs 参考资源（换版本时才需要）
+scripts/build_spooky.sh  以 spookyjolicraft/ 为基础迁移到 26.3，打包到 dist/
+scripts/fetch_refs.sh    下载三版客户端，抽出 vendor/refs 参考资源（换版本时才需要）
 scripts/build.sh         以 jolicraft/ 为基础重跑全部迁移步骤，打包到 dist/
 scripts/install.sh       把 dist/ 的包装进游戏实例
 dist/                    成品 zip（gitignore）
 out/                     missing.txt / missing.md 与各阶段验收图（gitignore）
-vendor/refs/             gui263（目标版本）、gui1201（旧图集来源）（gitignore）
+vendor/refs/             gui263（目标版本）、gui1201 / gui1144（旧图集来源）（gitignore）
 build/work/              构建中间目录（gitignore）
 ```
 
@@ -28,6 +30,9 @@ scripts/pack.sh 12                      # 指定编号
 
 # 全量重建（读 jolicraft/ 做基础，幂等；成品包每次重生成）
 scripts/build.sh
+
+# 万圣节版迁移到 26.3 → dist/spookyjolicraft_26.3.zip
+scripts/build_spooky.sh
 
 # 装进游戏
 scripts/install.sh                      # 默认 Fabulously Optimized
@@ -55,3 +60,8 @@ NEW_VER=26.3 OLD_VER=1.20.1 scripts/fetch_refs.sh
 - 菜单背景无法迁移：26.3 的 `menu_background.png` 是纯黑半透明遮罩（LA，alpha 64），
   已经改成“模糊 + 压暗”，没有可替换的纹理。
 - 容器底图普遍存在 1 像素 alpha 边框差，属发丝级，未处理。
+- **Spooky 版只迁了 HUD 与控件**：1.14 的包没有 `container/`、`toasts.png`、`bars.png`、
+  `advancements/widgets.png`，可反查的旧图集只有 `icons.png` 与 `widgets.png`，
+  所以 64 个 sprite 落地，其余分组保持原版。
+- Spooky 的十字准星是作者画的圆环（不是原版十字），`food_empty` 几乎是空的：
+  迁移正确，但和原版 alpha 重合度为 0 / 0.12，属作者美术差异。
