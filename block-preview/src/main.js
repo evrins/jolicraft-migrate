@@ -1,4 +1,8 @@
-/* Jolicraft block gallery — static three.js viewer. */
+/* Jolicraft block gallery — Vite + vanilla three.js viewer. */
+import './style.css';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
 (() => {
   'use strict';
 
@@ -62,13 +66,14 @@
       powerPreference: 'high-performance',
     });
     renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
     camera.position.set(2.1, 1.9, 3.2);
 
-    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
@@ -237,6 +242,7 @@
       const texture = loader.load(
         url,
         () => {
+          texture.colorSpace = THREE.SRGBColorSpace;
           texture.magFilter = THREE.NearestFilter;
           texture.minFilter = THREE.NearestFilter;
           texture.generateMipmaps = false;
@@ -499,6 +505,12 @@
     frameBlock(geometry, block);
   }
 
+  function shadeToLinear(value) {
+    // The data's shade factors are sRGB multipliers (1.0 top, 0.8 side, …).
+    // Vertex colors are linear in modern three.js, so convert before upload.
+    return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  }
+
   function makeGeometry(block) {
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(block.positions.length);
@@ -511,7 +523,7 @@
     const faces = block.shades.length;
     const colors = new Float32Array(faces * 4 * 3);
     for (let face = 0; face < faces; face += 1) {
-      const shade = block.shades[face];
+      const shade = shadeToLinear(block.shades[face]);
       for (let vertex = 0; vertex < 4; vertex += 1) {
         const offset = (face * 4 + vertex) * 3;
         colors[offset] = shade;

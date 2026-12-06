@@ -1,11 +1,19 @@
 # Jolicraft 方块画廊
 
-静态 three.js 页面，只展示两套 Jolicraft 材质包里的方块，不做原版对比。
+Vite + 原生 JS 的 three.js 单页，只展示两套 Jolicraft 材质包里的 26.3 方块；不使用 React。
 
-## 直接看
+## 开发 / 构建
 
-双击 `index.html` 即可。页面用 classic `<script>` 加载 `data/*.js`，不依赖本地服务器；
-纹理图集打包在数据文件里，也不联网（three.js r128，MIT，已放在 `lib/`）。
+```bash
+cd block-preview
+bun install
+bun run dev      # http://localhost:8787/，局域网也可直接访问
+bun run build    # 输出 dist/
+bun run preview  # 本地预览 dist，4173
+```
+
+也支持 npm（需 Node）：`npm install` / `npm run dev` / `npm run build`。
+three.js 从 npm 安装并由 Vite 打包，不再有 `lib/` 目录。
 
 - 包：`Jolicraft` / `Spooky Jolicraft`
 - 统一使用 Minecraft 26.3 的原版 `blockstates` / `models`，贴图取对应 Jolicraft
@@ -17,13 +25,16 @@
 
 ## 局域网预览
 
+直接使用 Vite dev：
+
 ```bash
-.venv/bin/python block-preview/serve.py --host 0.0.0.0 --port 8787
+cd block-preview
+bun run dev
 ```
 
-其他设备打开 `http://<本机局域网 IP>:8787/`。服务只暴露页面实际引用的
-`index.html`、`style.css`、`app.js`、`data/*.js` 和 `lib/*.js`，
-不会把 `build.py`、README 或 `.cache/` 下载出去。
+Vite 监听 `0.0.0.0:8787`，其他设备打开 `http://<本机局域网 IP>:8787/`。
+dev 模式会暴露源码并带 HMR，`.cache/` 已通过 `server.fs.deny` 禁止访问；
+正式产物仍用 `bun run build` 生成到 `dist/`。
 
 ## 重新生成数据
 
@@ -39,8 +50,8 @@
 语言文件下载失败时仍可用 jar 内的 `en_us` 构建。随后生成：
 
 ```
-data/jolicraft.js    Jolicraft 26.3
-data/spooky.js       Spooky Jolicraft 26.3
+public/data/jolicraft.js    Jolicraft 26.3
+public/data/spooky.js       Spooky Jolicraft 26.3
 ```
 
 常用参数：
@@ -67,7 +78,8 @@ data/spooky.js       Spooky Jolicraft 26.3
 4. 按每面亮度写入顶点色，贴图裁成动画首帧，去重后打进一张图集；
 5. 从 26.3 语言资源读取 `block.minecraft.<id>`，把 10 种语言名称写入 `names`；
    默认展示简体中文，前端切换时无需重新构建。
-6. 输出每个方块的三角形顶点、图集 UV、每面明暗——前端只负责建 BufferGeometry。
+6. 输出每个方块的三角形顶点、图集 UV、每面明暗到 `public/data/`；Vite 负责打包前端，
+   并把这些文件原样复制到 `dist/data/`。
 
 扁平方块（铁轨、十字植物、梯子等）的模型常把正反两个面放在同一深度。
 构建时会去掉背面，只保留较亮的一面；DoubleSide 仍会渲染两面，避免 z-fighting 闪烁。

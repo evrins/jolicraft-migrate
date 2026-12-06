@@ -18,7 +18,7 @@
 src/jolicraft_migrate/   迁移逻辑（hud / tree / verify / trim / missing / advancements）
 jolicraft/               原始包（1.20）解压后的可编辑工作树，改动先落这里再打包
 spookyjolicraft/         万圣节版（1.14 时代，pack_format 4）的可编辑工作树
-block-preview/           静态方块画廊（three.js，26.3），双击 index.html 直接看
+block-preview/           Vite + three.js 方块画廊（26.3），dev 端口 8787
 scripts/pack.sh          把 jolicraft/ 打成 dist/jolicraft_<id>.zip
 scripts/build_spooky.sh  以 spookyjolicraft/ 为基础迁移到 26.3，打包到 dist/
 scripts/fetch_refs.sh    下载四版客户端，抽出 vendor/refs 参考资源（换版本时才需要）
@@ -55,8 +55,11 @@ NEW_VER=26.3 OLD_VER=1.20.1 BRIDGE_VER=1.20.2 scripts/fetch_refs.sh
 # 重新生成方块画廊数据（可选；首次会下载 26.3 客户端 jar 与语言文件）
 .venv/bin/python block-preview/build.py
 
-# 局域网预览（默认 8787，只暴露页面用到的静态文件）
-.venv/bin/python block-preview/serve.py --host 0.0.0.0 --port 8787
+# 前端依赖与构建（Bun；有 Node 时也可用 npm）
+(cd block-preview && bun install && bun run build)
+
+# 局域网预览（Vite dev，监听 0.0.0.0:8787）
+(cd block-preview && bun run dev)
 ```
 
 工具本身可以直接调用（`uv sync` 已装上入口脚本）：

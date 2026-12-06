@@ -4,7 +4,7 @@
 The gallery is a static page.  This script reads the two editable pack trees
 in the repository and the 26.3 vanilla client jar, resolves every
 blockstate/model into triangles, packs the textures used by those models into
-one atlas per pack, and writes ``data/<pack>.js``.
+one atlas per pack, and writes ``public/data/<pack>.js``.
 
 Run from the repository root:
 
@@ -33,7 +33,7 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 CACHE = HERE / ".cache"
-DATA = HERE / "data"
+DATA = HERE / "public" / "data"
 
 PACKS = {
     "jolicraft": {
