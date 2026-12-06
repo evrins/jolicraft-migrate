@@ -52,8 +52,10 @@ def _render_audit(a) -> None:
 
 def _render(report, summary: bool = False) -> None:
     done = report.done
+    bridged = sum(1 for m in done if m.via_bridge)
+    bridge_note = f"（其中经旧版 sprite 桥接 {bridged} 个）" if bridged else ""
     print(f"精确匹配 {len(report.matched) + len(report.transparent)} 个，"
-          f"其中已写入 {len(done)} 个")
+          f"其中已写入 {len(done)} 个{bridge_note}")
     if report.no_atlas:
         print(f"无对应旧图集、直接跳过 {len(report.no_atlas)} 个")
     if summary:
@@ -106,6 +108,9 @@ def main(argv: list[str] | None = None) -> None:
                    help="材质包的 assets/minecraft/textures/gui 目录")
     t.add_argument("--dest", type=Path, required=True,
                    help="写入目录：材质包的 assets/minecraft/textures/gui/sprites")
+    t.add_argument("--bridge-gui", type=Path, default=None,
+                   help="旧版拆包后的 gui 目录（如 1.20.2，含 sprites/），"
+                        "用于反查新版重画过的 sprite")
     t.add_argument("--max-w", type=int, default=256)
     t.add_argument("--max-h", type=int, default=256)
     t.add_argument("--exclude", default="", help="跳过的 sprite，逗号分隔（相对 sprite 根目录）")
@@ -127,6 +132,8 @@ def main(argv: list[str] | None = None) -> None:
     mi.add_argument("--pack-gui", type=Path, required=True, help="最终成品包的 textures/gui")
     mi.add_argument("--atlas-gui", type=Path, default=None,
                     help="原始未加工的材质包 textures/gui（用于分类，默认同 --pack-gui）")
+    mi.add_argument("--bridge-gui", type=Path, default=None,
+                    help="旧版拆包后的 gui 目录（含 sprites/），与 tree 的同名参数一致")
     mi.add_argument("--out-txt", type=Path, default=None)
     mi.add_argument("--out-md", type=Path, default=None)
 
@@ -143,7 +150,8 @@ def main(argv: list[str] | None = None) -> None:
             print(f"  生成 {n}")
     elif args.cmd == "missing":
         groups = collect(new_gui=args.new_gui, old_gui=args.old_gui,
-                         pack_gui=args.pack_gui, atlas_gui=args.atlas_gui)
+                         pack_gui=args.pack_gui, atlas_gui=args.atlas_gui,
+                         bridge_gui=args.bridge_gui)
         total = sum(len(g) for g in groups.values())
         for k, v in groups.items():
             print(f"  {k:<14}{len(v)}")
@@ -166,6 +174,7 @@ def main(argv: list[str] | None = None) -> None:
             old_gui=args.old_gui,
             pack_gui=args.pack_gui,
             dest=args.dest,
+            bridge_gui=args.bridge_gui,
             max_w=args.max_w,
             max_h=args.max_h,
             exclude=frozenset(x.strip() for x in args.exclude.split(",") if x.strip()),

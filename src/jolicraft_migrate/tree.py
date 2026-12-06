@@ -68,6 +68,7 @@ def migrate_tree(
     old_gui: Path,
     pack_gui: Path,
     dest: Path,
+    bridge_gui: Path | None = None,
     max_w: int = 256,
     max_h: int = 256,
     exclude: frozenset[str] = frozenset(),
@@ -102,6 +103,18 @@ def migrate_tree(
         pack = packs[pack_src]
 
         m = locate(atlases[src], sprite)
+        if m.diff != 0 and bridge_gui is not None:
+            # 26.3 重画过的 sprite 在旧图集里找不到原样；改用它上一代拆包
+            # （1.20.2 的 gui/sprites）的原图去反查坐标——那份美术与 1.20.1
+            # 图集是同一批像素，能精确命中，再回材质包同一格裁剪。
+            bridge = bridge_gui / "sprites" / name
+            if bridge.exists():
+                old_sprite = _load(bridge)
+                if old_sprite.shape == sprite.shape:
+                    bm = locate(atlases[src], old_sprite)
+                    if bm.diff == 0:
+                        bm.via_bridge = True
+                        m = bm
         m.name = name
         m.group = group
         if m.diff != 0:

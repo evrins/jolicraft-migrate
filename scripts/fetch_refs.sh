@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 下载三个版本的客户端 jar，抽出迁移需要的 gui 参考资源到 vendor/refs/。
+# 下载四个版本的客户端 jar，抽出迁移需要的 gui 参考资源到 vendor/refs/。
 # 只有换游戏版本时才需要跑；平时 build.sh / build_spooky.sh 直接用 vendor/ 里已有的就行。
 set -euo pipefail
 
@@ -7,8 +7,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-NEW_VER="${NEW_VER:-26.3}"        # 目标版本
-OLD_VER="${OLD_VER:-1.20.1}"      # Jolicraft 旧图集的来源版本
+NEW_VER="${NEW_VER:-26.3}"          # 目标版本
+OLD_VER="${OLD_VER:-1.20.1}"        # Jolicraft 旧图集的来源版本
+BRIDGE_VER="${BRIDGE_VER:-1.20.2}"  # 旧图集拆成 sprite 后的第一个版本（基准坐标反查）
 SPOOKY_VER="${SPOOKY_VER:-1.14.4}"  # Spooky Jolicraft 旧图集的来源版本
 
 fetch_jar() {
@@ -29,16 +30,20 @@ PY
 
 fetch_jar "$NEW_VER" "$TMP/new.jar"
 fetch_jar "$OLD_VER" "$TMP/old.jar"
+fetch_jar "$BRIDGE_VER" "$TMP/bridge.jar"
 fetch_jar "$SPOOKY_VER" "$TMP/spooky.jar"
 
 echo "== 解包 gui 资源"
-for v in new old spooky; do
+for v in new old bridge spooky; do
   unzip -q -o "$TMP/$v.jar" "assets/minecraft/textures/gui/*" -d "$TMP/$v"
 done
-rm -rf "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201" "$ROOT/vendor/refs/gui1144"
+rm -rf "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201" \
+       "$ROOT/vendor/refs/gui1202" "$ROOT/vendor/refs/gui1144"
 cp -R "$TMP/new/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui263"
 cp -R "$TMP/old/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui1201"
+cp -R "$TMP/bridge/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui1202"
 cp -R "$TMP/spooky/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui1144"
 
 echo "完成："
-du -sh "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201" "$ROOT/vendor/refs/gui1144"
+du -sh "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201" \
+      "$ROOT/vendor/refs/gui1202" "$ROOT/vendor/refs/gui1144"

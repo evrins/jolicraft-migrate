@@ -2,7 +2,8 @@
 # 以 jolicraft/（1.20 原始包，可编辑工作树）为基础，重跑全部迁移步骤并打包到 dist/。
 # 成品包不入库、也不作为下一次的输入：每次都从原始包重建，结果只取决于 jolicraft/ 与 vendor/refs/。
 #
-# 依赖：vendor/refs/gui263（目标版本）、vendor/refs/gui1201（旧图集来源）
+# 依赖：vendor/refs/gui263（目标版本）、vendor/refs/gui1201（旧图集来源）、
+#       vendor/refs/gui1202（旧版 sprite 拆包，用于反查 26.3 重画过的 sprite）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -10,10 +11,11 @@ BASE="$ROOT/jolicraft"
 OUT="$ROOT/dist/Jolicraft-16x-26.3.zip"
 NEW="$ROOT/vendor/refs/gui263"
 OLD="$ROOT/vendor/refs/gui1201"
+BRIDGE="$ROOT/vendor/refs/gui1202"
 WORK="$ROOT/build/work"
 PY="$ROOT/.venv/bin/python"
 
-for p in "$BASE/assets" "$NEW" "$OLD"; do
+for p in "$BASE/assets" "$NEW" "$OLD" "$BRIDGE/sprites"; do
   [ -e "$p" ] || { echo "缺少 $p（参考资源请先跑 scripts/fetch_refs.sh）" >&2; exit 1; }
 done
 
@@ -36,6 +38,7 @@ import sys
 sys.argv = ['x','tree',
   '--vanilla-new','$NEW/sprites',
   '--old-gui','$OLD',
+  '--bridge-gui','$BRIDGE',
   '--pack-gui','$WORK/$GUI',
   '--dest','$WORK/$SPR',
   '--exclude','toast/right_click.png',
@@ -63,7 +66,21 @@ sys.argv = ['x','advancements',
 from jolicraft_migrate import main; main()
 "
 
-echo "== 5. 打包"
+echo "== 5. 盘点仍缺的资源"
+"$PY" -c "
+import sys
+sys.argv = ['x','missing',
+  '--new-gui','$NEW',
+  '--old-gui','$OLD',
+  '--bridge-gui','$BRIDGE',
+  '--pack-gui','$WORK/$GUI',
+  '--atlas-gui','$ROOT/jolicraft/$GUI',
+  '--out-txt','$ROOT/out/missing.txt',
+  '--out-md','$ROOT/out/missing.md']
+from jolicraft_migrate import main; main()
+"
+
+echo "== 6. 打包"
 cd "$WORK"
 mkdir -p "$(dirname "$OUT")"
 rm -f "$OUT"

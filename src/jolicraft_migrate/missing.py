@@ -17,7 +17,8 @@ from .tree import migrate_tree
 
 
 def collect(*, new_gui: Path, old_gui: Path, pack_gui: Path,
-            atlas_gui: Path | None = None) -> dict[str, list[str]]:
+            atlas_gui: Path | None = None,
+            bridge_gui: Path | None = None) -> dict[str, list[str]]:
     """atlas_gui 用「原始未加工」的材质包 gui 目录做匹配分类；
     pack_gui 用「最终成品」判断某个文件是否已经补上——两者可能不同
     （例如 recipe_book.png 被裁过，会导致分类误判）。"""
@@ -29,15 +30,17 @@ def collect(*, new_gui: Path, old_gui: Path, pack_gui: Path,
         "whole_new": [],     # 整图文件，新版新增
     }
 
+    def already(name: str) -> bool:
+        return (pack_gui / "sprites" / name).exists()
+
     report = migrate_tree(
         vanilla_new=new_gui / "sprites",
         old_gui=old_gui,
         pack_gui=atlas_gui,
         dest=Path("/dev/null"),
+        bridge_gui=bridge_gui,
         dry_run=True,
     )
-    def already(name: str) -> bool:
-        return (pack_gui / "sprites" / name).exists()
 
     out["no_source"] = sorted(n for n in report.no_atlas if not already(n))
     out["no_match"] = sorted(m.name for m in report.unmatched if not already(m.name))

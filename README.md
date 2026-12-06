@@ -4,6 +4,9 @@
 拿新版原版的 sprite 去旧版原版的图集里做像素级精确匹配，命中位置就是它在旧图集里的格子，
 再用同一个坐标去裁材质包的图集——纯裁剪，不重绘、不缩放。
 
+新版重画过的 sprite 直接匹配不上了，就换它上一代拆包（1.20.2 的 `gui/sprites/`）的原图
+去反查坐标：那份美术与 1.20.1 图集是同一批像素，能精确命中，再回材质包同一格裁剪。
+
 ## 目录
 
 ```
@@ -12,12 +15,13 @@ jolicraft/               原始包（1.20）解压后的可编辑工作树，改
 spookyjolicraft/         万圣节版（1.14 时代，pack_format 4）的可编辑工作树
 scripts/pack.sh          把 jolicraft/ 打成 dist/jolicraft_<id>.zip
 scripts/build_spooky.sh  以 spookyjolicraft/ 为基础迁移到 26.3，打包到 dist/
-scripts/fetch_refs.sh    下载三版客户端，抽出 vendor/refs 参考资源（换版本时才需要）
+scripts/fetch_refs.sh    下载四版客户端，抽出 vendor/refs 参考资源（换版本时才需要）
 scripts/build.sh         以 jolicraft/ 为基础重跑全部迁移步骤，打包到 dist/
 scripts/install.sh       把 dist/ 的包装进游戏实例
 dist/                    成品 zip（gitignore）
 out/                     missing.txt / missing.md 与各阶段验收图（gitignore）
-vendor/refs/             gui263（目标版本）、gui1201 / gui1144（旧图集来源）（gitignore）
+vendor/refs/             gui263（目标版本）、gui1201 / gui1144（旧图集来源）、
+                         gui1202（sprite 拆包基准，用于反查重画过的 sprite）（gitignore）
 build/work/              构建中间目录（gitignore）
 ```
 
@@ -39,7 +43,7 @@ scripts/install.sh                      # 默认 Fabulously Optimized
 MC_INSTANCE="/path/to/instance" scripts/install.sh
 
 # 换目标版本时刷新参考资源
-NEW_VER=26.3 OLD_VER=1.20.1 scripts/fetch_refs.sh
+NEW_VER=26.3 OLD_VER=1.20.1 BRIDGE_VER=1.20.2 scripts/fetch_refs.sh
 ```
 
 工具本身可以直接调用（`uv sync` 已装上入口脚本）：
@@ -51,12 +55,19 @@ NEW_VER=26.3 OLD_VER=1.20.1 scripts/fetch_refs.sh
 
 子命令：`sprites`（单图集迁移）、`tree`（按分组多图集迁移）、`verify`（整图覆盖体检）、
 `trim`（裁掉残留像素）、`missing`（盘点还缺什么）、`advancements`（补画成就边框）。
+`tree` / `missing` 的 `--bridge-gui` 指向旧版拆包目录（如 `vendor/refs/gui1202`）。
 
 ## 已知限制
 
 - **成就标签 24 个没做**：26.3 的 `tab_*` 是真重画过的，24 个里只有 1 个能和旧图集精确对上，
   旋转/裁剪生成的版本会错位，所以留原版。
-- 时间冻结条（`text_field`、`slider_handle`、`tab`、`checkbox` 等 25 个控件）同样因为重画过，保留原版。
+- 1.20.2 桥接补上了 37 个：冰冻/载具心、准星攻击指示器、服务器/存档列表按钮、
+  附魔等级、酿造燃料、社交背景、木板 toast、副手槽等。桥接要求旧版 sprite 与 1.20.1 图集
+  逐像素相同、且尺寸与新 sprite 一致，否则跳过。
+- 仍有 83 个 sprite 没迁（`text_field`、`slider_handle`、`tab`、`checkbox`、准星/服务器 ping、
+  成就标签等）：1.20.2 已经重画过一批，旧图集坐标无从反查，硬套会错位，保留原版。
+- 另有 28 个命中位置在材质包里是全透明，属作者“空槽隐形”设计，不写 sprite（例如 `armor_empty`、
+  整套狂暴条 `boss_bar/notched_*`、配方书熔炉覆盖层）。
 - 菜单背景无法迁移：26.3 的 `menu_background.png` 是纯黑半透明遮罩（LA，alpha 64），
   已经改成“模糊 + 压暗”，没有可替换的纹理。
 - 容器底图普遍存在 1 像素 alpha 边框差，属发丝级，未处理。

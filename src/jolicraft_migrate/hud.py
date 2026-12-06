@@ -41,6 +41,7 @@ class Match:
     candidates: int = 0     # 精确命中的位置数，>1 表示图集里有重复美术
     opaque: int = -1        # 材质包对应位置的不透明像素数
     iou: float = 0.0        # 材质包图标与原版图标的 alpha 重合度，仅供人工核对
+    via_bridge: bool = False  # 新版重画过，坐标来自旧版 sprite 桥接
 
     @property
     def written(self) -> bool:
