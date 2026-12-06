@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# 下载两个版本的客户端 jar，抽出迁移需要的 gui 参考资源到 vendor/refs/。
+# 只有换游戏版本时才需要跑；平时 build.sh 直接用 vendor/ 里已有的就行。
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+NEW_VER="${NEW_VER:-26.3}"     # 目标版本
+OLD_VER="${OLD_VER:-1.20.1}"   # 旧图集的来源版本
+
+fetch_jar() {
+  local ver="$1" out="$2"
+  echo "== 解析 $ver"
+  python3 - "$ver" "$out" <<'PY'
+import json, sys, urllib.request
+ver, out = sys.argv[1], sys.argv[2]
+man = json.load(urllib.request.urlopen(
+    "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json"))
+entry = next(v for v in man["versions"] if v["id"] == ver)
+meta = json.load(urllib.request.urlopen(entry["url"]))
+url = meta["downloads"]["client"]["url"]
+print(f"   {url}")
+urllib.request.urlretrieve(url, out)
+PY
+}
+
+fetch_jar "$NEW_VER" "$TMP/new.jar"
+fetch_jar "$OLD_VER" "$TMP/old.jar"
+
+mkdir -p "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201"
+echo "== 解包 gui 资源"
+unzip -q -o "$TMP/new.jar" "assets/minecraft/textures/gui/*" -d "$TMP/new"
+unzip -q -o "$TMP/old.jar" "assets/minecraft/textures/gui/*" -d "$TMP/old"
+rm -rf "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201"
+cp -R "$TMP/new/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui263"
+cp -R "$TMP/old/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui1201"
+
+echo "完成："
+du -sh "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201"

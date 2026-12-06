@@ -1,0 +1,51 @@
+# jolicraft-migrate
+
+把 Jolicraft 资源包（最后更新到 MC 1.20）迁移到 26.3。核心思路是**反查坐标**：
+拿新版原版的 sprite 去旧版原版的图集里做像素级精确匹配，命中位置就是它在旧图集里的格子，
+再用同一个坐标去裁材质包的图集——纯裁剪，不重绘、不缩放。
+
+## 目录
+
+```
+src/jolicraft_migrate/   迁移逻辑（hud / tree / verify / trim / missing / advancements）
+scripts/fetch_refs.sh    下载两版客户端，抽出 vendor/refs 参考资源（换版本时才需要）
+scripts/build.sh         重跑全部迁移步骤并打包到 dist/
+scripts/install.sh       把 dist/ 的包装进游戏实例
+dist/                    成品 zip（gitignore）
+out/                     missing.txt / missing.md 与各阶段验收图（gitignore）
+vendor/refs/             gui263（目标版本）、gui1201（旧图集来源）（gitignore）
+build/work/              构建中间目录（gitignore）
+```
+
+## 常用命令
+
+```bash
+# 全量重建（读 dist/ 里的成品包做基础，幂等）
+scripts/build.sh
+
+# 装进游戏
+scripts/install.sh                      # 默认 Fabulously Optimized
+MC_INSTANCE="/path/to/instance" scripts/install.sh
+
+# 换目标版本时刷新参考资源
+NEW_VER=26.3 OLD_VER=1.20.1 scripts/fetch_refs.sh
+```
+
+工具本身可以直接调用（`uv sync` 已装上入口脚本）：
+
+```bash
+.venv/bin/jolicraft-migrate tree --help
+.venv/bin/python -m jolicraft_migrate missing --help
+```
+
+子命令：`sprites`（单图集迁移）、`tree`（按分组多图集迁移）、`verify`（整图覆盖体检）、
+`trim`（裁掉残留像素）、`missing`（盘点还缺什么）、`advancements`（补画成就边框）。
+
+## 已知限制
+
+- **成就标签 24 个没做**：26.3 的 `tab_*` 是真重画过的，24 个里只有 1 个能和旧图集精确对上，
+  旋转/裁剪生成的版本会错位，所以留原版。
+- 时间冻结条（`text_field`、`slider_handle`、`tab`、`checkbox` 等 25 个控件）同样因为重画过，保留原版。
+- 菜单背景无法迁移：26.3 的 `menu_background.png` 是纯黑半透明遮罩（LA，alpha 64），
+  已经改成“模糊 + 压暗”，没有可替换的纹理。
+- 容器底图普遍存在 1 像素 alpha 边框差，属发丝级，未处理。

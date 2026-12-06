@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# 迁移产物与外部参考资源（可由 scripts/ 重新生成）
+out/
+vendor/
+
+# macOS
+.DS_Store
