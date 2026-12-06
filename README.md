@@ -8,6 +8,8 @@
 
 ```
 src/jolicraft_migrate/   迁移逻辑（hud / tree / verify / trim / missing / advancements）
+jolicraft/               原始包（1.20）解压后的可编辑工作树，改动先落这里再打包
+scripts/pack.sh          把 jolicraft/ 打成 dist/jolicraft_<id>.zip
 scripts/fetch_refs.sh    下载两版客户端，抽出 vendor/refs 参考资源（换版本时才需要）
 scripts/build.sh         重跑全部迁移步骤并打包到 dist/
 scripts/install.sh       把 dist/ 的包装进游戏实例
@@ -20,6 +22,10 @@ build/work/              构建中间目录（gitignore）
 ## 常用命令
 
 ```bash
+# 改完 jolicraft/ 后打包
+scripts/pack.sh                         # 自动取下一个编号
+scripts/pack.sh 12                      # 指定编号
+
 # 全量重建（读 dist/ 里的成品包做基础，幂等）
 scripts/build.sh
 

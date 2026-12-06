@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "": [
+{ "model": "block/dirt", "weight": 5},
+{ "model": "block/dirt/dirt1", "weight": 1 },
+{ "model": "block/dirt/dirt2", "weight": 1 },
+{ "model": "block/dirt/dirt3", "weight": 1 },
+{ "model": "block/dirt/dirt4", "weight": 3 }
+    ]}
+}

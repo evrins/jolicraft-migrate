@@ -1,0 +1,12 @@
+{
+    "variants": {
+        "": 
+[
+            
+{ "model": "block/sand", "weight": 8 },
+{ "model": "block/sand/sand1", "weight": 1 },
+{ "model": "block/sand/sand2", "weight": 1 },
+{ "model": "block/sand/sand3", "weight": 1 }
+]
+    }
+}

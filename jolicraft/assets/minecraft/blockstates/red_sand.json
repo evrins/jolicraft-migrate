@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "": [
+{ "model": "block/red_sand", "weight": 8 },
+{ "model": "block/red_sand/red_sand1", "weight": 1 },
+{ "model": "block/red_sand/red_sand2", "weight": 1 },
+{ "model": "block/red_sand/red_sand3", "weight": 1 }
+        ]
+    }
+}

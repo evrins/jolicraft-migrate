@@ -13,5 +13,10 @@ wheels/
 out/
 vendor/
 
-# macOS
+# 打包产物
+jolicraft_*.zip
+
+# macOS / Windows
 .DS_Store
+Thumbs.db
+desktop.ini

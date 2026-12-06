@@ -1,0 +1,10 @@
+{
+    "variants": {
+        "": [
+{ "model": "block/cobblestone", "weight": 6},
+{ "model": "block/cobblestone/cobblestone1", "weight": 2 },
+{ "model": "block/cobblestone/cobblestone2", "weight": 2 },
+{ "model": "block/cobblestone/cobblestone3", "weight": 1 },
+{ "model": "block/cobblestone/cobblestone4", "weight": 2 }
+    ]}
+}

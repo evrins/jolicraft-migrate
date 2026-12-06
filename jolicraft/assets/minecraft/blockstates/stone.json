@@ -1,0 +1,14 @@
+{
+    "variants": {
+        "": [
+
+            { "model": "block/stone", "weight": 1200 },
+{ "model": "block/stone/stone1", "weight": 300 },
+{ "model": "block/stone/stone2", "weight": 300 },
+{ "model": "block/stone/stone3", "weight": 300 },
+{ "model": "block/stone/stone4", "weight": 100 },
+{ "model": "block/stone/stone5", "weight": 100 },
+{ "model": "block/stone/stone6", "weight": 5 }
+        ]
+    }
+}
