@@ -9,6 +9,7 @@
 
   const state = {
     pack: 'jolicraft',
+    lang: 'zh_cn',
     data: null,
     blocks: [],
     byId: new Map(),
@@ -31,6 +32,7 @@
     packTitle: document.getElementById('pack-title'),
     packSubtitle: document.getElementById('pack-subtitle'),
     packButtons: Array.from(document.querySelectorAll('.pack-switch button')),
+    lang: document.getElementById('lang'),
     search: document.getElementById('search'),
     count: document.getElementById('count'),
     list: document.getElementById('block-list'),
@@ -135,6 +137,11 @@
   function bindUI() {
     ui.packButtons.forEach((button) => {
       button.addEventListener('click', () => loadPack(button.dataset.pack));
+    });
+
+    ui.lang.addEventListener('change', () => {
+      state.lang = ui.lang.value;
+      refreshLabels();
     });
 
     ui.search.addEventListener('input', () => {
@@ -276,6 +283,7 @@
     ui.packSubtitle.textContent = data.subtitle;
     ui.search.value = '';
     state.filtered = data.blocks;
+    populateLanguages(data.languages);
 
     renderList();
     updateCount();
@@ -323,6 +331,57 @@
     state.shadow.visible = false;
   }
 
+  function blockName(block) {
+    if (!block) return '';
+    const names = block.names || {};
+    return names[state.lang] || names.en_us || block.label || block.id;
+  }
+
+  function populateLanguages(languages) {
+    if (!Array.isArray(languages) || !languages.length) return;
+    const signature = languages.map((language) => language.code).join(',');
+    if (ui.lang.dataset.signature !== signature) {
+      const fragment = document.createDocumentFragment();
+      for (const language of languages) {
+        const option = document.createElement('option');
+        option.value = language.code;
+        option.textContent = language.label;
+        fragment.appendChild(option);
+      }
+      ui.lang.replaceChildren(fragment);
+      ui.lang.dataset.signature = signature;
+    }
+    const codes = new Set(languages.map((language) => language.code));
+    if (!codes.has(state.lang)) {
+      state.lang = codes.has('zh_cn') ? 'zh_cn' : languages[0].code;
+    }
+    ui.lang.value = state.lang;
+  }
+
+  function refreshLabels() {
+    for (const button of ui.list.querySelectorAll('button[data-id]')) {
+      const block = state.byId.get(button.dataset.id);
+      const label = button.querySelector('.item-label');
+      if (block && label) label.textContent = blockName(block);
+    }
+    updateSelectionText();
+  }
+
+  function normalize(text) {
+    return String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function matchesQuery(block, query) {
+    if (normalize(block.id).includes(query)) return true;
+    if (block.label && normalize(block.label).includes(query)) return true;
+    if (block.names) {
+      for (const name of Object.values(block.names)) {
+        if (typeof name === 'string' && normalize(name).includes(query)) return true;
+      }
+    }
+    return false;
+  }
+
   function renderList() {
     const fragment = document.createDocumentFragment();
     for (const block of state.filtered) {
@@ -340,7 +399,7 @@
 
       const label = document.createElement('span');
       label.className = 'item-label';
-      label.textContent = block.label;
+      label.textContent = blockName(block);
 
       button.append(swatch, label);
       button.addEventListener('click', () => selectBlock(block, true));
@@ -364,9 +423,9 @@
   }
 
   function applyFilter(rawQuery) {
-    const query = rawQuery.trim().toLowerCase();
+    const query = normalize(rawQuery.trim());
     state.filtered = query
-      ? state.blocks.filter((block) => block.id.includes(query) || block.label.toLowerCase().includes(query))
+      ? state.blocks.filter((block) => matchesQuery(block, query))
       : state.blocks;
     renderList();
     updateCount();
@@ -409,7 +468,7 @@
   function updateSelectionText() {
     const block = state.selected;
     if (!block) return;
-    ui.blockName.textContent = block.label;
+    ui.blockName.textContent = blockName(block);
     ui.blockMeta.textContent = block.id + ' · ' + block.shades.length + ' 个面';
     const position = state.filtered.indexOf(block);
     ui.index.textContent = position >= 0 ? position + 1 + ' / ' + state.filtered.length : '';

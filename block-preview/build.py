@@ -54,6 +54,23 @@ PACKS = {
     },
 }
 
+# Block names are read from the official 26.3 language assets.  en_us ships in
+# the client jar; every other locale is an object in the asset index.
+LANGUAGES = [
+    ("zh_cn", "简体中文"),
+    ("zh_tw", "繁體中文"),
+    ("en_us", "English"),
+    ("ja_jp", "日本語"),
+    ("ko_kr", "한국어"),
+    ("de_de", "Deutsch"),
+    ("fr_fr", "Français"),
+    ("es_es", "Español"),
+    ("ru_ru", "Русский"),
+    ("pt_br", "Português (BR)"),
+]
+MC263_META_URL = "https://piston-meta.mojang.com/v1/packages/1b9e8c024b5f63994b6fe842d1adec0ea25bc264/26.3.json"
+LANG_DIR = CACHE / "lang"
+
 # Blocks whose appearance is not described by a plain JSON model, or that are
 # not interesting as a standalone exhibit.
 SPECIAL_LABELS = {
@@ -155,7 +172,7 @@ def download(url: str, dest: Path) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
     print(f"  downloading {dest.name} …")
-    with urllib.request.urlopen(url) as src, tmp.open("wb") as out:
+    with urllib.request.urlopen(url, timeout=120) as src, tmp.open("wb") as out:
         shutil.copyfileobj(src, out, length=1 << 20)
     tmp.replace(dest)
 
@@ -671,6 +688,51 @@ def load_texture(assets: Assets, path: str) -> TextureInfo | None:
 MISSING = object()
 
 
+def face_normal(face: dict) -> tuple[float, float, float]:
+    p = face["positions"]
+    ax = (p[3] - p[0], p[4] - p[1], p[5] - p[2])
+    bx = (p[6] - p[0], p[7] - p[1], p[8] - p[2])
+    normal = (
+        ax[1] * bx[2] - ax[2] * bx[1],
+        ax[2] * bx[0] - ax[0] * bx[2],
+        ax[0] * bx[1] - ax[1] * bx[0],
+    )
+    length = math.sqrt(sum(value * value for value in normal))
+    if not length:
+        return (0.0, 0.0, 0.0)
+    return tuple(value / length for value in normal)
+
+
+def dedupe_coplanar_faces(faces: list[dict]) -> list[dict]:
+    """Drop the back face of a two-sided coplanar plane.
+
+    Flat models such as rails contain an up and a down face at exactly the same
+    depth.  Both are kept in the data and z-fight while the camera moves.  With
+    DoubleSide one face already renders both sides, so keep the brighter one.
+    """
+    groups: dict[tuple, list[dict]] = {}
+    for face in faces:
+        p = face["positions"]
+        corners = tuple(
+            sorted(
+                tuple(round(p[index + axis], 2) for axis in range(3))
+                for index in (0, 3, 6, 9)
+            )
+        )
+        groups.setdefault((face["texture"], corners), []).append(face)
+
+    dropped: set[int] = set()
+    for group in groups.values():
+        if len(group) != 2:
+            continue
+        a, b = group
+        na, nb = face_normal(a), face_normal(b)
+        if sum(x * y for x, y in zip(na, nb)) > -0.5:
+            continue
+        dropped.add(id(min(group, key=lambda face: face["shade"])))
+    return [face for face in faces if id(face) not in dropped]
+
+
 def build_block(
     assets: Assets,
     block_id: str,
@@ -789,6 +851,7 @@ def build_block(
                     }
                 )
 
+    faces_out = dedupe_coplanar_faces(faces_out)
     if not faces_out or not strict_ok or not used_pack:
         return None
 
@@ -829,6 +892,56 @@ def finalize_block(raw: dict, atlas: Atlas) -> dict | None:
     }
 
 
+def load_asset_index() -> dict | None:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    cache = CACHE / "assets-26.3.json"
+    if cache.is_file():
+        try:
+            return json.loads(cache.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            pass
+    try:
+        meta = json.loads(urllib.request.urlopen(MC263_META_URL, timeout=60).read())
+        index = json.loads(urllib.request.urlopen(meta["assetIndex"]["url"], timeout=120).read())
+        cache.write_text(json.dumps(index, separators=(",", ":")), encoding="utf-8")
+        return index
+    except Exception as error:  # network / malformed metadata
+        print(f"   ! language index unavailable: {error}")
+        return None
+
+
+def load_languages(assets: Assets) -> dict[str, dict]:
+    languages: dict[str, dict] = {}
+    try:
+        languages["en_us"] = json.loads(assets.zip.read("assets/minecraft/lang/en_us.json"))
+    except (KeyError, json.JSONDecodeError):
+        pass
+
+    LANG_DIR.mkdir(parents=True, exist_ok=True)
+    index = None
+    for code, _label in LANGUAGES:
+        if code == "en_us":
+            continue
+        path = LANG_DIR / f"{code}.json"
+        if not path.is_file():
+            if index is None:
+                index = load_asset_index()
+            entry = (index or {}).get("objects", {}).get(f"minecraft/lang/{code}.json")
+            if not entry:
+                continue
+            url = f"https://resources.download.minecraft.net/{entry['hash'][:2]}/{entry['hash']}"
+            try:
+                download(url, path)
+            except Exception as error:
+                print(f"   ! language {code} unavailable: {error}")
+                continue
+        try:
+            languages[code] = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            path.unlink(missing_ok=True)
+    return languages
+
+
 def build_pack(pack_id: str, config: dict, args: argparse.Namespace) -> dict:
     root: Path = config["root"]
     jar = CACHE / f"client-{config['version']}.jar"
@@ -837,6 +950,7 @@ def build_pack(pack_id: str, config: dict, args: argparse.Namespace) -> dict:
     print(f"== {config['title']} ({config['version']})")
     assets = Assets(root, jar)
     try:
+        language_data = load_languages(assets)
         names = {
             name[len("assets/minecraft/blockstates/"):-len(".json")]
             for name in assets.zip.namelist()
@@ -870,7 +984,27 @@ def build_pack(pack_id: str, config: dict, args: argparse.Namespace) -> dict:
             block = finalize_block(raw, atlas)
             if block is not None:
                 blocks.append(block)
+        for block in blocks:
+            translation_keys = [
+                f"block.minecraft.{block['id']}",
+                f"entity.minecraft.{block['id']}",
+                f"item.minecraft.{block['id']}",
+            ]
+            translated: dict[str, str] = {}
+            for code, language in language_data.items():
+                value = next((language[key] for key in translation_keys if key in language), None)
+                if isinstance(value, str) and value.strip():
+                    translated[code] = value.strip()
+            if translated:
+                block["names"] = translated
+                if "en_us" in translated:
+                    block["label"] = translated["en_us"]
         blocks.sort(key=lambda block: block["label"])
+        available_languages = [
+            {"code": code, "label": label}
+            for code, label in LANGUAGES
+            if code in language_data
+        ]
         buf = io.BytesIO()
         atlas.image.save(buf, format="PNG", optimize=True)
         atlas_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
@@ -881,6 +1015,7 @@ def build_pack(pack_id: str, config: dict, args: argparse.Namespace) -> dict:
             "accent": config["accent"],
             "atlas": "data:image/png;base64," + atlas_b64,
             "atlasSize": [atlas.image.width, atlas.image.height],
+            "languages": available_languages,
             "blocks": blocks,
         }
         DATA.mkdir(parents=True, exist_ok=True)
@@ -891,7 +1026,8 @@ def build_pack(pack_id: str, config: dict, args: argparse.Namespace) -> dict:
         out.write_text(payload, encoding="utf-8")
         print(
             f"   {len(blocks)} blocks  ·  {len(atlas.images)} textures  ·  "
-            f"atlas {atlas.image.width}×{atlas.image.height}  ·  {out.stat().st_size / 1024:.0f} KiB"
+            f"atlas {atlas.image.width}×{atlas.image.height}  ·  "
+            f"{len(available_languages)} languages  ·  {out.stat().st_size / 1024:.0f} KiB"
         )
         print(f"   skipped: {skipped_black} blacklisted, {skipped_no_geometry} without usable geometry")
         return data

@@ -92,7 +92,7 @@ button, input { font: inherit; }
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
-  margin-bottom: 18px;
+  margin-bottom: 10px;
   background: rgba(0, 0, 0, 0.22);
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -117,6 +117,51 @@ button, input { font: inherit; }
   background: var(--accent-soft);
   color: var(--accent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 2px 12px;
+}
+
+.lang-label {
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lang-select {
+  width: 168px;
+  max-width: 62%;
+  padding: 6px 28px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: rgba(0, 0, 0, 0.2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a99a84' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  appearance: none;
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.lang-select:focus {
+  outline: 0;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.lang-select option {
+  background: var(--panel);
+  color: var(--text);
 }
 
 .search { display: block; margin-bottom: 14px; }
@@ -427,7 +472,9 @@ body[data-pack="spooky"] .stage {
   .brand { padding-bottom: 10px; }
   .brand h1 { margin-top: 5px; font-size: 24px; }
   .brand p { font-size: 11px; }
-  .pack-switch { margin-bottom: 12px; }
+  .pack-switch { margin-bottom: 8px; }
+  .lang-row { margin: 0 0 9px; }
+  .lang-select { max-width: 58%; padding: 5px 26px 5px 9px; }
   .search { margin-bottom: 9px; }
   .search input { padding: 8px 10px; }
   .rail-footer { display: none; }

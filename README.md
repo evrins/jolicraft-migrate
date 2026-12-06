@@ -52,8 +52,11 @@ MC_INSTANCE="/path/to/instance" scripts/install.sh
 # 换目标版本时刷新参考资源
 NEW_VER=26.3 OLD_VER=1.20.1 BRIDGE_VER=1.20.2 scripts/fetch_refs.sh
 
-# 重新生成方块画廊数据（可选；首次会下载 26.3 客户端 jar）
+# 重新生成方块画廊数据（可选；首次会下载 26.3 客户端 jar 与语言文件）
 .venv/bin/python block-preview/build.py
+
+# 局域网预览（默认 8787，只暴露页面用到的静态文件）
+.venv/bin/python block-preview/serve.py --host 0.0.0.0 --port 8787
 ```
 
 工具本身可以直接调用（`uv sync` 已装上入口脚本）：
