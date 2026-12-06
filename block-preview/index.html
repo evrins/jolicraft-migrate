@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171411">
+  <title>Jolicraft 方块画廊</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-pack="jolicraft">
+  <div class="shell">
+    <aside class="rail">
+      <header class="brand">
+        <div class="eyebrow">RESOURCE PACK GALLERY</div>
+        <h1 id="pack-title">Jolicraft</h1>
+        <p id="pack-subtitle">Minecraft 1.20 · 16×</p>
+      </header>
+
+      <div class="pack-switch" role="tablist" aria-label="资源包">
+        <button type="button" class="active" data-pack="jolicraft" role="tab" aria-selected="true">Jolicraft</button>
+        <button type="button" data-pack="spooky" role="tab" aria-selected="false">Spooky</button>
+      </div>
+
+      <label class="search">
+        <span class="search-label">搜索方块</span>
+        <input id="search" type="search" placeholder="grass, glass, ore…" autocomplete="off" spellcheck="false">
+      </label>
+
+      <div class="list-head">
+        <span id="count">加载中…</span>
+        <button type="button" id="random" class="link-button">随机一个</button>
+      </div>
+
+      <ul id="block-list" class="block-list" aria-label="方块列表"></ul>
+
+      <footer class="rail-footer">
+        <span>拖动旋转 · 滚轮缩放</span>
+        <span>Jolicraft by <a href="https://jolicraft.andrejolicoeur.com/" target="_blank" rel="noreferrer">André Jolicoeur</a></span>
+      </footer>
+    </aside>
+
+    <main class="stage">
+      <canvas id="scene" aria-label="方块三维预览"></canvas>
+      <div class="stage-top">
+        <div>
+          <div id="block-name" class="block-name">—</div>
+          <div id="block-meta" class="block-meta"></div>
+        </div>
+        <div id="index" class="index"></div>
+      </div>
+      <div class="stage-bottom">
+        <div class="hint">拖动旋转 · 滚轮缩放 · ↑/↓ 切换</div>
+        <button type="button" id="spin" class="pill active" aria-pressed="true">自动旋转</button>
+      </div>
+      <div id="loading" class="loading visible">正在加载方块…</div>
+    </main>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="lib/OrbitControls.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

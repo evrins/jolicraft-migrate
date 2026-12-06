@@ -18,6 +18,7 @@
 src/jolicraft_migrate/   迁移逻辑（hud / tree / verify / trim / missing / advancements）
 jolicraft/               原始包（1.20）解压后的可编辑工作树，改动先落这里再打包
 spookyjolicraft/         万圣节版（1.14 时代，pack_format 4）的可编辑工作树
+block-preview/           静态方块画廊（three.js，26.3），双击 index.html 直接看
 scripts/pack.sh          把 jolicraft/ 打成 dist/jolicraft_<id>.zip
 scripts/build_spooky.sh  以 spookyjolicraft/ 为基础迁移到 26.3，打包到 dist/
 scripts/fetch_refs.sh    下载四版客户端，抽出 vendor/refs 参考资源（换版本时才需要）
@@ -50,6 +51,9 @@ MC_INSTANCE="/path/to/instance" scripts/install.sh
 
 # 换目标版本时刷新参考资源
 NEW_VER=26.3 OLD_VER=1.20.1 BRIDGE_VER=1.20.2 scripts/fetch_refs.sh
+
+# 重新生成方块画廊数据（可选；首次会下载 26.3 客户端 jar）
+.venv/bin/python block-preview/build.py
 ```
 
 工具本身可以直接调用（`uv sync` 已装上入口脚本）：
