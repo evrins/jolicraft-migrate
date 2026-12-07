@@ -8,7 +8,7 @@
   },
   "routes": [
     {
-      "pattern": "metapod.cc",
+      "pattern": "jolicraft-block-preview.metapod.cc",
       "custom_domain": true
     }
   ]
