@@ -675,7 +675,14 @@ def load_texture(assets: Assets, path: str) -> TextureInfo | None:
             top = first * frame_h
             image = image.crop((0, top, image.width, top + frame_h))
     histogram = image.getchannel("A").histogram()
-    transparent = any(histogram[1:255])
+    # A single stray semi-transparent pixel is usually anti-aliasing or a
+    # packing artifact, not glass-like translucency.  Blending such a block
+    # turns off depth writes for the whole mesh and makes it render through
+    # itself (e.g. cherry doors).  Only textures with a real semi-transparent
+    # area use the blend material; the rest are alpha-tested cutouts.
+    visible_pixels = image.width * image.height - histogram[0]
+    partial_pixels = sum(histogram[1:255])
+    transparent = visible_pixels > 0 and partial_pixels * 4 >= visible_pixels
     pixels = image.get_flattened_data() if hasattr(image, "get_flattened_data") else image.getdata()
     visible = [pixel for pixel in pixels if pixel[3] >= 32]
     if visible:
