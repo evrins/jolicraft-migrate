@@ -1283,35 +1283,62 @@ def dedupe_coplanar_faces(faces: list[dict]) -> list[dict]:
 COPLANAR_EPSILON = 0.001
 
 
+def canonical_plane(face: dict) -> tuple[tuple[float, float, float], float]:
+    """Return the plane of a face, independent of which side it faces."""
+    normal = tuple(face.get("normal") or face_normal(face))
+    position = face["positions"]
+    distance = normal[0] * position[0] + normal[1] * position[1] + normal[2] * position[2]
+    rounded = tuple(round(value, 3) for value in normal)
+    sign = 1.0
+    for value in rounded:
+        if value > 0:
+            break
+        if value < 0:
+            sign = -1.0
+            break
+    return tuple(value * sign for value in rounded), round(distance * sign, 3)
+
+
 def offset_coplanar_faces(faces: list[dict]) -> list[dict]:
     """Nudge same-plane faces apart along their normal.
 
     Walls (post + side pieces) and overlays can put several faces on the exact
     same plane with the same normal.  Depth writing alone cannot order them;
     a tiny outward offset per face breaks the tie without a visible change.
+
+    Some models put two faces on one plane with opposite normals and different
+    textures (the sunflower head uses separate front/back art).  dedupe cannot
+    drop either side, and DoubleSide makes both quads visible from everywhere,
+    so they z-fight.  Moving each side outward along its own normal separates
+    them while keeping both pictures readable.
     """
     groups: dict[tuple, list[dict]] = {}
     for face in faces:
-        normal = tuple(face.get("normal") or face_normal(face))
-        position = face["positions"]
-        distance = round(
-            normal[0] * position[0] + normal[1] * position[1] + normal[2] * position[2],
-            3,
-        )
-        key = (tuple(round(value, 3) for value in normal), distance)
-        groups.setdefault(key, []).append(face)
+        groups.setdefault(canonical_plane(face), []).append(face)
 
-    for group in groups.values():
+    for (plane_normal, _), group in groups.items():
         if len(group) < 2:
             continue
-        for index, face in enumerate(group[1:], start=1):
+        sides: dict[float, list[dict]] = {}
+        for face in group:
             normal = tuple(face.get("normal") or face_normal(face))
-            shift = index * COPLANAR_EPSILON
-            positions = face["positions"]
-            for offset in range(0, 12, 3):
-                positions[offset] += normal[0] * shift
-                positions[offset + 1] += normal[1] * shift
-                positions[offset + 2] += normal[2] * shift
+            facing = sum(a * b for a, b in zip(normal, plane_normal))
+            sides.setdefault(1.0 if facing >= 0 else -1.0, []).append(face)
+        # With one facing, keep the first face in place.  With both facings,
+        # move every face outward or the two sides stay on the same plane.
+        if len(sides) == 1:
+            groups_to_shift = [group[1:]]
+        else:
+            groups_to_shift = list(sides.values())
+        for side_group in groups_to_shift:
+            for index, face in enumerate(side_group, start=1):
+                normal = tuple(face.get("normal") or face_normal(face))
+                shift = index * COPLANAR_EPSILON
+                positions = face["positions"]
+                for offset in range(0, 12, 3):
+                    positions[offset] += normal[0] * shift
+                    positions[offset + 1] += normal[1] * shift
+                    positions[offset + 2] += normal[2] * shift
     return faces
 
 
