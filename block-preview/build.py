@@ -93,6 +93,545 @@ BLACKLIST = {
     "water",
 }
 
+# Creative-inventory-like categories.  The gallery shows them as filter chips;
+# every block gets exactly one, with the remaining functional blocks falling
+# back to "misc".
+BLOCK_CATEGORIES = [
+    {
+        "id": "building",
+        "label": "建筑方块",
+        "children": [
+            {"id": "wood", "label": "木质"},
+            {"id": "stone", "label": "石材"},
+            {"id": "colored", "label": "彩色"},
+            {"id": "metal", "label": "金属"},
+            {"id": "other", "label": "其他"},
+        ],
+    },
+    {"id": "natural", "label": "自然方块"},
+    {"id": "decorative", "label": "装饰方块"},
+    {"id": "redstone", "label": "红石方块"},
+    {"id": "transport", "label": "运输"},
+    {"id": "misc", "label": "杂项"},
+]
+
+REDSTONE_BLOCKS = {
+    "redstone_block",
+    "redstone_lamp",
+    "redstone_torch",
+    "redstone_wall_torch",
+    "repeater",
+    "comparator",
+    "observer",
+    "piston",
+    "piston_head",
+    "sticky_piston",
+    "dispenser",
+    "dropper",
+    "hopper",
+    "lever",
+    "tripwire",
+    "tripwire_hook",
+    "target",
+    "daylight_detector",
+    "note_block",
+    "slime_block",
+    "tnt",
+    "sculk_sensor",
+    "calibrated_sculk_sensor",
+    "sculk_shrieker",
+}
+
+TRANSPORT_BLOCKS = {
+    "rail",
+    "powered_rail",
+    "detector_rail",
+    "activator_rail",
+}
+
+DECORATIVE_BLOCKS = {
+    "bookshelf",
+    "bell",
+    "campfire",
+    "soul_campfire",
+    "candle_cake",
+    "cobweb",
+    "dragon_egg",
+    "end_rod",
+    "flower_pot",
+    "glass",
+    "glow_item_frame",
+    "glowstone",
+    "item_frame",
+    "jack_o_lantern",
+    "lantern",
+    "moss_carpet",
+    "pink_petals",
+    "scaffolding",
+    "sea_lantern",
+    "shroomlight",
+    "soul_lantern",
+    "soul_torch",
+    "soul_wall_torch",
+    "tinted_glass",
+    "torch",
+    "wall_torch",
+}
+
+NATURAL_BLOCKS = {
+    "amethyst_block",
+    "amethyst_cluster",
+    "ancient_debris",
+    "azalea",
+    "bamboo",
+    "bamboo_sapling",
+    "basalt",
+    "bedrock",
+    "beetroots",
+    "big_dripleaf",
+    "big_dripleaf_stem",
+    "blue_ice",
+    "budding_amethyst",
+    "cactus",
+    "calcite",
+    "carrots",
+    "carved_pumpkin",
+    "cave_vines",
+    "cave_vines_plant",
+    "chorus_flower",
+    "chorus_plant",
+    "clay",
+    "coarse_dirt",
+    "cocoa",
+    "crying_obsidian",
+    "dead_bush",
+    "deepslate",
+    "dirt",
+    "dirt_path",
+    "dripstone_block",
+    "end_stone",
+    "farmland",
+    "fire",
+    "flowering_azalea",
+    "flowering_azalea_leaves",
+    "frogspawn",
+    "frosted_ice",
+    "gilded_blackstone",
+    "glow_lichen",
+    "grass_block",
+    "gravel",
+    "hanging_roots",
+    "ice",
+    "kelp",
+    "kelp_plant",
+    "large_amethyst_bud",
+    "lily_pad",
+    "magma_block",
+    "mangrove_propagule",
+    "medium_amethyst_bud",
+    "melon",
+    "melon_stem",
+    "attached_melon_stem",
+    "moss_block",
+    "mud",
+    "muddy_mangrove_roots",
+    "mushroom_stem",
+    "mycelium",
+    "nether_sprouts",
+    "nether_wart",
+    "netherrack",
+    "obsidian",
+    "packed_ice",
+    "pitcher_crop",
+    "pointed_dripstone",
+    "podzol",
+    "potatoes",
+    "powder_snow",
+    "pumpkin",
+    "pumpkin_stem",
+    "attached_pumpkin_stem",
+    "red_sand",
+    "rooted_dirt",
+    "sand",
+    "seagrass",
+    "sea_pickle",
+    "small_amethyst_bud",
+    "small_dripleaf",
+    "sniffer_egg",
+    "snow",
+    "snow_block",
+    "soul_fire",
+    "soul_sand",
+    "soul_soil",
+    "sponge",
+    "spore_blossom",
+    "sugar_cane",
+    "suspicious_gravel",
+    "suspicious_sand",
+    "sweet_berry_bush",
+    "tall_grass",
+    "tall_seagrass",
+    "torchflower",
+    "torchflower_crop",
+    "turtle_egg",
+    "vine",
+    "wet_sponge",
+    "wheat",
+    "twisting_vines",
+    "twisting_vines_plant",
+    "weeping_vines",
+    "weeping_vines_plant",
+    "azalea_leaves",
+    "brown_mushroom",
+    "brown_mushroom_block",
+    "crimson_roots",
+    "red_mushroom",
+    "red_mushroom_block",
+    "warped_roots",
+}
+
+# Flowers and other small plants whose names do not share a common suffix.
+NATURAL_PLANTS = {
+    "allium",
+    "azure_bluet",
+    "blue_orchid",
+    "cornflower",
+    "dandelion",
+    "fern",
+    "large_fern",
+    "lilac",
+    "lily_of_the_valley",
+    "orange_tulip",
+    "oxeye_daisy",
+    "peony",
+    "pink_tulip",
+    "poppy",
+    "red_tulip",
+    "rose_bush",
+    "sunflower",
+    "white_tulip",
+    "wither_rose",
+}
+
+BUILDING_BLOCKS = {
+    "andesite",
+    "bamboo_block",
+    "bamboo_mosaic",
+    "blackstone",
+    "bone_block",
+    "bricks",
+    "chiseled_deepslate",
+    "chiseled_nether_bricks",
+    "chiseled_polished_blackstone",
+    "chiseled_quartz_block",
+    "chiseled_red_sandstone",
+    "chiseled_sandstone",
+    "chiseled_stone_bricks",
+    "cobbled_deepslate",
+    "cobblestone",
+    "cracked_deepslate_bricks",
+    "cracked_deepslate_tiles",
+    "cracked_nether_bricks",
+    "cracked_polished_blackstone_bricks",
+    "cracked_stone_bricks",
+    "cut_copper",
+    "cut_red_sandstone",
+    "cut_sandstone",
+    "dark_prismarine",
+    "deepslate_bricks",
+    "deepslate_tiles",
+    "diorite",
+    "dried_kelp_block",
+    "end_stone_bricks",
+    "granite",
+    "hay_block",
+    "honey_block",
+    "honeycomb_block",
+    "iron_bars",
+    "ladder",
+    "mossy_cobblestone",
+    "mossy_stone_bricks",
+    "mud_bricks",
+    "nether_bricks",
+    "packed_mud",
+    "polished_andesite",
+    "polished_basalt",
+    "polished_blackstone",
+    "polished_blackstone_bricks",
+    "polished_deepslate",
+    "polished_diorite",
+    "polished_granite",
+    "prismarine",
+    "prismarine_bricks",
+    "purpur_block",
+    "quartz_block",
+    "quartz_bricks",
+    "red_nether_bricks",
+    "red_sandstone",
+    "reinforced_deepslate",
+    "sandstone",
+    "smooth_basalt",
+    "smooth_quartz",
+    "smooth_red_sandstone",
+    "smooth_sandstone",
+    "smooth_stone",
+    "stone_bricks",
+    "stripped_bamboo_block",
+    "terracotta",
+}
+
+MISC_BLOCKS = {
+    "anvil",
+    "barrel",
+    "beacon",
+    "bee_nest",
+    "beehive",
+    "blast_furnace",
+    "brewing_stand",
+    "cake",
+    "cartography_table",
+    "cauldron",
+    "chain_command_block",
+    "chipped_anvil",
+    "chiseled_bookshelf",
+    "command_block",
+    "composter",
+    "crafting_table",
+    "damaged_anvil",
+    "enchanting_table",
+    "end_portal_frame",
+    "fletching_table",
+    "furnace",
+    "grindstone",
+    "jigsaw",
+    "jukebox",
+    "lava_cauldron",
+    "lectern",
+    "lodestone",
+    "loom",
+    "powder_snow_cauldron",
+    "repeating_command_block",
+    "respawn_anchor",
+    "smithing_table",
+    "smoker",
+    "spawner",
+    "stonecutter",
+    "structure_block",
+    "water_cauldron",
+}
+
+BUILDING_SUFFIXES = (
+    "_planks",
+    "_slab",
+    "_stairs",
+    "_wall",
+    "_fence",
+    "_fence_gate",
+    "_door",
+    "_trapdoor",
+    "_bricks",
+    "_concrete",
+    "_concrete_powder",
+    "_terracotta",
+    "_glazed_terracotta",
+    "_wool",
+    "_mosaic",
+)
+
+NATURAL_SUFFIXES = (
+    "_ore",
+    "_log",
+    "_wood",
+    "_leaves",
+    "_sapling",
+    "_mushroom",
+    "_fungus",
+    "_roots",
+    "_nylium",
+    "_hyphae",
+    "_stem",
+    "_wart",
+    "_wart_block",
+    "_vines",
+    "_coral",
+    "_coral_block",
+    "_coral_fan",
+    "_coral_wall_fan",
+    "_plant",
+    "_bud",
+    "_cluster",
+    "_crop",
+    "_egg",
+)
+
+BUILDING_PREFIXES = (
+    "chiseled_",
+    "cracked_",
+    "cut_",
+    "exposed_",
+    "oxidized_",
+    "polished_",
+    "raw_",
+    "smooth_",
+    "waxed_",
+    "weathered_",
+)
+
+
+def categorize_block(block_id: str) -> str:
+    """Map a block id onto one of BLOCK_CATEGORIES.
+
+    This mirrors the Minecraft creative tabs closely enough for browsing,
+    without shipping a second hand-maintained list of every block.
+    """
+    if block_id in REDSTONE_BLOCKS or block_id.endswith(("_button", "_pressure_plate")):
+        return "redstone"
+    if block_id in TRANSPORT_BLOCKS:
+        return "transport"
+    if (
+        block_id in DECORATIVE_BLOCKS
+        or block_id.endswith(("_candle", "_candle_cake", "_carpet", "_froglight"))
+        or block_id.startswith("potted_")
+    ):
+        return "decorative"
+    if block_id in MISC_BLOCKS:
+        return "misc"
+    if (
+        block_id in NATURAL_BLOCKS
+        or block_id in NATURAL_PLANTS
+        or block_id.startswith("infested_")
+        or block_id.endswith(NATURAL_SUFFIXES)
+    ):
+        return "natural"
+    if (
+        block_id in BUILDING_BLOCKS
+        or block_id.startswith(BUILDING_PREFIXES)
+        or block_id.endswith(BUILDING_SUFFIXES)
+    ):
+        return "building"
+    return "misc"
+
+
+BUILDING_COLORS = (
+    "white",
+    "orange",
+    "magenta",
+    "light_blue",
+    "yellow",
+    "lime",
+    "pink",
+    "gray",
+    "light_gray",
+    "cyan",
+    "purple",
+    "blue",
+    "brown",
+    "green",
+    "red",
+    "black",
+)
+
+COLORED_MATERIALS = {
+    "concrete",
+    "concrete_powder",
+    "glazed_terracotta",
+    "terracotta",
+    "wool",
+}
+
+BUILDING_WOODS = (
+    "acacia",
+    "bamboo",
+    "birch",
+    "cherry",
+    "crimson",
+    "dark_oak",
+    "jungle",
+    "mangrove",
+    "oak",
+    "spruce",
+    "warped",
+)
+
+BUILDING_METAL_PREFIXES = (
+    "coal_",
+    "copper_",
+    "cut_copper",
+    "diamond_",
+    "emerald_",
+    "exposed_",
+    "gold_",
+    "iron_",
+    "lapis_",
+    "netherite_",
+    "oxidized_",
+    "raw_",
+    "waxed_",
+    "weathered_",
+)
+
+BUILDING_STONE_PREFIXES = (
+    "andesite",
+    "basalt",
+    "blackstone",
+    "brick",
+    "chiseled_",
+    "cobbled_deepslate",
+    "cobblestone",
+    "cracked_",
+    "cut_",
+    "dark_prismarine",
+    "deepslate",
+    "diorite",
+    "end_stone_",
+    "granite",
+    "mossy_",
+    "mud_",
+    "nether_",
+    "packed_mud",
+    "petrified_oak_slab",
+    "polished_",
+    "prismarine",
+    "purpur",
+    "quartz",
+    "red_nether_",
+    "red_sandstone",
+    "reinforced_deepslate",
+    "sandstone",
+    "smooth_",
+    "stone",
+    "tuff",
+)
+
+
+def building_subcategory(block_id: str) -> str:
+    """Split building blocks into wood / stone / colored / metal / other."""
+    if block_id == "terracotta":
+        return "colored"
+    for color in BUILDING_COLORS:
+        prefix = color + "_"
+        if not block_id.startswith(prefix):
+            continue
+        material = block_id[len(prefix):]
+        for suffix in ("_slab", "_stairs"):
+            if material.endswith(suffix):
+                material = material[: -len(suffix)]
+        if material in COLORED_MATERIALS:
+            return "colored"
+    if block_id.startswith(BUILDING_METAL_PREFIXES):
+        return "metal"
+    if block_id.startswith("stripped_bamboo_"):
+        return "wood"
+    if any(
+        block_id == wood or block_id.startswith(wood + "_")
+        for wood in BUILDING_WOODS
+    ):
+        return "wood"
+    if block_id.startswith(BUILDING_STONE_PREFIXES):
+        return "stone"
+    return "other"
+
+
 # Blocks made of two vertical halves.  Both halves are drawn, the upper one
 # translated by one block.
 TALL_BLOCKS = {
@@ -926,15 +1465,20 @@ def finalize_block(raw: dict, atlas: Atlas) -> dict | None:
         raise RuntimeError(f"{raw['id']}: inconsistent geometry")
     if not all(math.isfinite(value) for value in positions + uvs + shades):
         raise RuntimeError(f"{raw['id']}: non-finite geometry")
-    return {
+    category = categorize_block(raw["id"])
+    block = {
         "id": raw["id"],
         "label": raw["label"],
+        "category": category,
         "transparent": raw["transparent"],
         "color": raw["color"],
         "positions": [round(value, 3) for value in positions],
         "uvs": [round(value, 5) for value in uvs],
         "shades": [round(value, 3) for value in shades],
     }
+    if category == "building":
+        block["subcategory"] = building_subcategory(raw["id"])
+    return block
 
 
 def load_asset_index() -> dict | None:
@@ -1061,6 +1605,7 @@ def build_pack(pack_id: str, config: dict, args: argparse.Namespace) -> dict:
             "atlas": "data:image/png;base64," + atlas_b64,
             "atlasSize": [atlas.image.width, atlas.image.height],
             "languages": available_languages,
+            "categories": BLOCK_CATEGORIES,
             "blocks": blocks,
         }
         DATA.mkdir(parents=True, exist_ok=True)

@@ -17,6 +17,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     data: null,
     blocks: [],
     byId: new Map(),
+    categories: [],
+    category: 'all',
+    subcategory: 'all',
     filtered: [],
     selected: null,
     texture: null,
@@ -39,6 +42,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     lang: document.getElementById('lang'),
     search: document.getElementById('search'),
     count: document.getElementById('count'),
+    categories: document.getElementById('categories'),
+    subcategories: document.getElementById('subcategories'),
     list: document.getElementById('block-list'),
     random: document.getElementById('random'),
     blockName: document.getElementById('block-name'),
@@ -292,8 +297,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     ui.packTitle.textContent = data.title;
     ui.packSubtitle.textContent = data.subtitle;
     ui.search.value = '';
+    state.categories = Array.isArray(data.categories) ? data.categories : [];
+    state.category = 'all';
+    state.subcategory = 'all';
     state.filtered = data.blocks;
     populateLanguages(data.languages);
+    renderCategories();
+    renderSubcategories();
 
     renderList();
     updateCount();
@@ -392,6 +402,106 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     return false;
   }
 
+  function findCategory(categoryId) {
+    return state.categories.find((entry) => entry.id === categoryId);
+  }
+
+  function blockCategory(block) {
+    return block.category || 'misc';
+  }
+
+  function blockCategoryText(block) {
+    const categoryId = blockCategory(block);
+    const category = findCategory(categoryId);
+    if (!category) return '杂项';
+    if (block.subcategory && Array.isArray(category.children)) {
+      const child = category.children.find((entry) => entry.id === block.subcategory);
+      if (child) return category.label + ' · ' + child.label;
+    }
+    return category.label;
+  }
+
+  function categoryChildren(categoryId) {
+    const category = findCategory(categoryId);
+    return category && Array.isArray(category.children) ? category.children : [];
+  }
+
+  function matchesCategory(block) {
+    if (state.category === 'all') return true;
+    if (blockCategory(block) !== state.category) return false;
+    if (state.category === 'building' && state.subcategory !== 'all') {
+      return block.subcategory === state.subcategory;
+    }
+    return true;
+  }
+
+  function renderCategories() {
+    ui.categories.hidden = !state.categories.length;
+    const entries = [{ id: 'all', label: '全部' }, ...state.categories];
+    const fragment = document.createDocumentFragment();
+    for (const category of entries) {
+      const button = document.createElement('button');
+      const active = category.id === state.category;
+      button.type = 'button';
+      button.className = 'category-chip';
+      button.dataset.category = category.id;
+      button.textContent = category.label;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+      button.addEventListener('click', () => setCategory(category.id));
+      fragment.appendChild(button);
+    }
+    ui.categories.replaceChildren(fragment);
+  }
+
+  function setCategory(categoryId) {
+    if (state.category === categoryId) return;
+    state.category = categoryId;
+    state.subcategory = 'all';
+    for (const button of ui.categories.querySelectorAll('button[data-category]')) {
+      const active = button.dataset.category === categoryId;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+    renderSubcategories();
+    applyFilter(ui.search.value);
+  }
+
+  function renderSubcategories() {
+    const children = categoryChildren(state.category);
+    ui.subcategories.hidden = !children.length;
+    if (!children.length) {
+      ui.subcategories.replaceChildren();
+      return;
+    }
+    const entries = [{ id: 'all', label: '全部建筑' }, ...children];
+    const fragment = document.createDocumentFragment();
+    for (const child of entries) {
+      const button = document.createElement('button');
+      const active = child.id === state.subcategory;
+      button.type = 'button';
+      button.className = 'category-chip';
+      button.dataset.subcategory = child.id;
+      button.textContent = child.label;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+      button.addEventListener('click', () => setSubcategory(child.id));
+      fragment.appendChild(button);
+    }
+    ui.subcategories.replaceChildren(fragment);
+  }
+
+  function setSubcategory(subcategoryId) {
+    if (state.subcategory === subcategoryId) return;
+    state.subcategory = subcategoryId;
+    for (const button of ui.subcategories.querySelectorAll('button[data-subcategory]')) {
+      const active = button.dataset.subcategory === subcategoryId;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+    applyFilter(ui.search.value);
+  }
+
   function renderList() {
     const fragment = document.createDocumentFragment();
     for (const block of state.filtered) {
@@ -434,18 +544,18 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
   function applyFilter(rawQuery) {
     const query = normalize(rawQuery.trim());
-    state.filtered = query
-      ? state.blocks.filter((block) => matchesQuery(block, query))
-      : state.blocks;
+    state.filtered = state.blocks.filter(
+      (block) => matchesCategory(block) && (!query || matchesQuery(block, query))
+    );
     renderList();
     updateCount();
 
     if (state.filtered.length) {
       if (!state.selected || !state.filtered.includes(state.selected)) {
-        selectBlock(state.filtered[0], false);
+        selectBlock(state.filtered[0], true);
       } else {
         updateSelectionText();
-        updateActive();
+        updateActive(true);
       }
     } else if (state.selected) {
       clearSelection();
@@ -481,7 +591,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const block = state.selected;
     if (!block) return;
     ui.blockName.textContent = blockName(block);
-    ui.blockMeta.textContent = block.id + ' · ' + block.shades.length + ' 个面';
+    ui.blockMeta.textContent =
+      block.id + ' · ' + block.shades.length + ' 个面 · ' + blockCategoryText(block);
     resetCopyButton();
     ui.copyId.disabled = false;
     const position = state.filtered.indexOf(block);
