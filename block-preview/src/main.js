@@ -43,6 +43,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     random: document.getElementById('random'),
     blockName: document.getElementById('block-name'),
     blockMeta: document.getElementById('block-meta'),
+    copyId: document.getElementById('copy-id'),
     index: document.getElementById('index'),
     spin: document.getElementById('spin'),
     loading: document.getElementById('loading'),
@@ -53,6 +54,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   let camera;
   let controls;
   let filterTimer = 0;
+  let copyTimer = 0;
 
   initScene();
   bindUI();
@@ -167,6 +169,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       const block = state.filtered[Math.floor(Math.random() * state.filtered.length)];
       selectBlock(block, true);
     });
+
+    ui.copyId.addEventListener('click', copyBlockId);
 
     ui.spin.addEventListener('click', () => {
       state.autoRotate = !state.autoRotate;
@@ -462,6 +466,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     ui.blockName.textContent = '—';
     ui.blockMeta.textContent = '';
     ui.index.textContent = '';
+    resetCopyButton();
+    ui.copyId.disabled = true;
     if (state.mesh) {
       scene.remove(state.mesh);
       state.mesh.geometry.dispose();
@@ -476,6 +482,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     if (!block) return;
     ui.blockName.textContent = blockName(block);
     ui.blockMeta.textContent = block.id + ' · ' + block.shades.length + ' 个面';
+    resetCopyButton();
+    ui.copyId.disabled = false;
     const position = state.filtered.indexOf(block);
     ui.index.textContent = position >= 0 ? position + 1 + ' / ' + state.filtered.length : '';
   }
@@ -489,6 +497,55 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       active.classList.add('active');
       if (scrollIntoView) active.scrollIntoView({ block: 'center' });
     }
+  }
+
+  async function copyBlockId() {
+    const block = state.selected;
+    if (!block) return;
+    try {
+      await copyText(block.id);
+      if (state.selected === block) flashCopy('已复制');
+    } catch {
+      if (state.selected === block) flashCopy('复制失败');
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+    }
+    return legacyCopy(text);
+  }
+
+  function legacyCopy(text) {
+    return new Promise((resolve, reject) => {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.readOnly = true;
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand('copy');
+      area.remove();
+      if (copied) resolve();
+      else reject(new Error('复制失败'));
+    });
+  }
+
+  function flashCopy(label) {
+    window.clearTimeout(copyTimer);
+    ui.copyId.textContent = label;
+    ui.copyId.classList.toggle('copied', label === '已复制');
+    copyTimer = window.setTimeout(resetCopyButton, 1200);
+  }
+
+  function resetCopyButton() {
+    window.clearTimeout(copyTimer);
+    copyTimer = 0;
+    ui.copyId.textContent = '复制 ID';
+    ui.copyId.classList.remove('copied');
   }
 
   function buildStage(block) {
