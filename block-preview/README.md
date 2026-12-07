@@ -36,6 +36,20 @@ Vite 监听 `0.0.0.0:8787`，其他设备打开 `http://<本机局域网 IP>:878
 dev 模式会暴露源码并带 HMR，`.cache/` 已通过 `server.fs.deny` 禁止访问；
 正式产物仍用 `bun run build` 生成到 `dist/`。
 
+## Cloudflare Workers
+
+```bash
+cd block-preview
+bun run deploy
+```
+
+`wrangler.jsonc` 把 `dist/` 作为 Workers 静态资源上传，并绑定自定义域名：
+
+- <https://metapod.cc/>
+- <https://jolicraft-block-preview.evrins-hu.workers.dev/>
+
+旧的 `jolicraft-block-preview.pages.dev` 项目已删除。
+
 ## 重新生成数据
 
 方块形状来自 26.3 原版客户端 jar，贴图优先取材质包，材质包没有覆盖的方块不会进入画廊。
@@ -83,6 +97,9 @@ public/data/spooky.js       Spooky Jolicraft 26.3
 
 扁平方块（铁轨、十字植物、梯子等）的模型常把正反两个面放在同一深度。
 构建时会去掉背面，只保留较亮的一面；DoubleSide 仍会渲染两面，避免 z-fighting 闪烁。
+
+墙顶这类同平面、同法线的重叠面（post 与侧片顶部、覆盖层）无法靠去背面解决；
+构建时会沿法线给同组面 0.001 模型单位的递增偏移，深度顺序稳定且视觉上看不出来。
 
 不处理的：流体、方块实体（箱子/告示牌/床/旗帜等没有 JSON 几何的）、
 OptiFine CTM、动画帧播放（只取首帧）。`uvlock` 未单独处理；展示状态已优先选无旋转的变体，

@@ -60,6 +60,9 @@ NEW_VER=26.3 OLD_VER=1.20.1 BRIDGE_VER=1.20.2 scripts/fetch_refs.sh
 
 # 局域网预览（Vite dev，监听 0.0.0.0:8787）
 (cd block-preview && bun run dev)
+
+# Cloudflare Workers 部署（先构建 dist）
+(cd block-preview && bun run deploy)
 ```
 
 工具本身可以直接调用（`uv sync` 已装上入口脚本）：

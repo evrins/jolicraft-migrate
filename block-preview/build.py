@@ -726,11 +726,47 @@ def dedupe_coplanar_faces(faces: list[dict]) -> list[dict]:
         if len(group) != 2:
             continue
         a, b = group
-        na, nb = face_normal(a), face_normal(b)
+        na = tuple(a.get("normal") or face_normal(a))
+        nb = tuple(b.get("normal") or face_normal(b))
         if sum(x * y for x, y in zip(na, nb)) > -0.5:
             continue
         dropped.add(id(min(group, key=lambda face: face["shade"])))
     return [face for face in faces if id(face) not in dropped]
+
+
+COPLANAR_EPSILON = 0.001
+
+
+def offset_coplanar_faces(faces: list[dict]) -> list[dict]:
+    """Nudge same-plane faces apart along their normal.
+
+    Walls (post + side pieces) and overlays can put several faces on the exact
+    same plane with the same normal.  Depth writing alone cannot order them;
+    a tiny outward offset per face breaks the tie without a visible change.
+    """
+    groups: dict[tuple, list[dict]] = {}
+    for face in faces:
+        normal = tuple(face.get("normal") or face_normal(face))
+        position = face["positions"]
+        distance = round(
+            normal[0] * position[0] + normal[1] * position[1] + normal[2] * position[2],
+            3,
+        )
+        key = (tuple(round(value, 3) for value in normal), distance)
+        groups.setdefault(key, []).append(face)
+
+    for group in groups.values():
+        if len(group) < 2:
+            continue
+        for index, face in enumerate(group[1:], start=1):
+            normal = tuple(face.get("normal") or face_normal(face))
+            shift = index * COPLANAR_EPSILON
+            positions = face["positions"]
+            for offset in range(0, 12, 3):
+                positions[offset] += normal[0] * shift
+                positions[offset + 1] += normal[1] * shift
+                positions[offset + 2] += normal[2] * shift
+    return faces
 
 
 def build_block(
@@ -848,10 +884,12 @@ def build_block(
                         "positions": face_positions,
                         "uvs": face_uvs,
                         "shade": shade,
+                        "normal": normal,
                     }
                 )
 
     faces_out = dedupe_coplanar_faces(faces_out)
+    faces_out = offset_coplanar_faces(faces_out)
     if not faces_out or not strict_ok or not used_pack:
         return None
 
