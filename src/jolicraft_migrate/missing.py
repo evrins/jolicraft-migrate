@@ -73,7 +73,7 @@ def write_txt(groups: dict[str, list[str]], path: Path) -> int:
 
 def write_md(groups: dict[str, list[str]], path: Path, extra: str = "") -> None:
     total = sum(len(g) for g in groups.values())
-    parts = ["# 26.3 仍缺少的 GUI 资源\n", f"共 {total} 项。\n"]
+    parts = ["# 26.4 仍缺少的 GUI 资源\n", f"共 {total} 项。\n"]
     if extra:
         parts.append(extra + "\n")
     for key, items in groups.items():

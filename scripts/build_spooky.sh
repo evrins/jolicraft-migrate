@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# 以 spookyjolicraft/（万圣节版，1.14 时代，pack_format 4）为基础迁移到 26.3 并打包到 dist/。
+# 以 spookyjolicraft/（万圣节版，1.14 时代，pack_format 4）为基础迁移到 26.4 并打包到 dist/。
 # 逻辑和 build.sh 一样：反查坐标裁图，不重绘。区别只有旧图集取 1.14.4 原版（vendor/refs/gui1144）——
 # 这份包的 icons.png / widgets.png 是 1.14 布局，拿 1.20.1 的坐标去裁会错位。
 #
-# 依赖：vendor/refs/gui263（目标版本）、vendor/refs/gui1144（旧图集来源）
+# 依赖：vendor/refs/gui264（目标版本）、vendor/refs/gui1144（旧图集来源）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE="$ROOT/spookyjolicraft"
-OUT="$ROOT/dist/spookyjolicraft_26.3.zip"
-NEW="$ROOT/vendor/refs/gui263"
+OUT="$ROOT/dist/spookyjolicraft_26.4.zip"
+NEW="$ROOT/vendor/refs/gui264"
 OLD="$ROOT/vendor/refs/gui1144"
 WORK="$ROOT/build/spooky"
 PY="$ROOT/.venv/bin/python"
@@ -25,7 +25,7 @@ cd "$WORK"
 GUI=assets/minecraft/textures/gui
 SPR="$GUI/sprites"
 
-echo "== 1. pack.mcmeta 升到 26.3"
+echo "== 1. pack.mcmeta 升到 26.4"
 "$PY" - "$WORK/pack.mcmeta" <<'PY'
 import json, sys
 path = sys.argv[1]
@@ -34,8 +34,8 @@ meta = {
         "pack_format": 15,
         "supported_formats": [15, 64],
         "min_format": 15,
-        "max_format": 97,
-        "description": "\u00A76\u00A7lSpooky\u00A7r Jolicraft \u00A78[26.3 PATCH]",
+        "max_format": 104,
+        "description": "\u00A76\u00A7lSpooky\u00A7r Jolicraft \u00A78[26.4 PATCH]",
     }
 }
 with open(path, "w", encoding="utf-8") as f:

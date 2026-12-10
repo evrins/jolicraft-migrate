@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="${1:-$ROOT/dist/Jolicraft-16x-26.3.zip}"
+SRC="${1:-$ROOT/dist/Jolicraft-16x-26.4.zip}"
 case "$SRC" in /*) ;; *) SRC="$ROOT/$SRC" ;; esac
 MC_INSTANCE="${MC_INSTANCE:-$HOME/Library/Application Support/SJMCL/minecraft/versions/Fabulously Optimized}"
 DEST="$MC_INSTANCE/resourcepacks"

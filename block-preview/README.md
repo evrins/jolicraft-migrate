@@ -1,6 +1,6 @@
 # Jolicraft 方块画廊
 
-Vite + 原生 JS 的 three.js 单页，只展示两套 Jolicraft 材质包里的 26.3 方块；不使用 React。
+Vite + 原生 JS 的 three.js 单页，只展示两套 Jolicraft 材质包里的 26.4 方块；不使用 React。
 
 ## 开发 / 构建
 
@@ -16,8 +16,8 @@ bun run preview  # 本地预览 dist，4173
 three.js 从 npm 安装并由 Vite 打包，不再有 `lib/` 目录。
 
 - 包：`Jolicraft` / `Spooky Jolicraft`
-- 统一使用 Minecraft 26.3 的原版 `blockstates` / `models`，贴图取对应 Jolicraft
-- 方块数：Jolicraft 889，Spooky 269
+- 统一使用 Minecraft 26.4 的原版 `blockstates` / `models`，贴图取对应 Jolicraft
+- 方块数：Jolicraft 891，Spooky 269
 - 方块名称支持 10 种语言：简中 / 繁中 / English / 日本語 / 한국어 / Deutsch / Français / Español / Русский / Português (BR)
 - 搜索同时匹配当前语言、英文名、所有语言名和方块 ID
 - 分类筛选：建筑 / 自然 / 装饰 / 红石 / 运输 / 杂项，可与搜索叠加
@@ -54,20 +54,20 @@ bun run deploy
 
 ## 重新生成数据
 
-方块形状来自 26.3 原版客户端 jar，贴图优先取材质包，材质包没有覆盖的方块不会进入画廊。
+方块形状来自 26.4 原版客户端 jar，贴图优先取材质包，材质包没有覆盖的方块不会进入画廊。
 
 ```bash
 # 在仓库根目录
 .venv/bin/python block-preview/build.py
 ```
 
-首次运行会把 26.3 客户端 jar 下载到 `block-preview/.cache/`（zip 直接读取，
+首次运行会把 26.4 客户端 jar 下载到 `block-preview/.cache/`（zip 直接读取，
 不落盘解压），并从 Mojang 资源索引下载 9 个语言文件缓存到 `.cache/lang/`。
 语言文件下载失败时仍可用 jar 内的 `en_us` 构建。随后生成：
 
 ```
-public/data/jolicraft.js    Jolicraft 26.3
-public/data/spooky.js       Spooky Jolicraft 26.3
+public/data/jolicraft.js    Jolicraft 26.4
+public/data/spooky.js       Spooky Jolicraft 26.4
 ```
 
 常用参数：
@@ -92,7 +92,7 @@ public/data/spooky.js       Spooky Jolicraft 26.3
 3. 处理 blockstate 的 `x`/`y` 旋转、element 的 `rotation`/`rescale`、face `rotation`、
    自动 UV、`shade_direction_override`、multipart 条件、门/高草的两个半块；
 4. 按每面亮度写入顶点色，贴图裁成动画首帧，去重后打进一张图集；
-5. 从 26.3 语言资源读取 `block.minecraft.<id>`，把 10 种语言名称写入 `names`；
+5. 从 26.4 语言资源读取 `block.minecraft.<id>`，把 10 种语言名称写入 `names`；
    默认展示简体中文，前端切换时无需重新构建。
 6. 按方块 ID 归入建筑 / 自然 / 装饰 / 红石 / 运输 / 杂项，写入每个方块的 `category`；
    建筑方块再按材质写入 `subcategory`（木质 / 石材 / 彩色 / 金属 / 其他）。

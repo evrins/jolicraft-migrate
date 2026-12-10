@@ -2,14 +2,14 @@
 # 以 jolicraft/（1.20 原始包，可编辑工作树）为基础，重跑全部迁移步骤并打包到 dist/。
 # 成品包不入库、也不作为下一次的输入：每次都从原始包重建，结果只取决于 jolicraft/ 与 vendor/refs/。
 #
-# 依赖：vendor/refs/gui263（目标版本）、vendor/refs/gui1201（旧图集来源）、
-#       vendor/refs/gui1202（旧版 sprite 拆包，用于反查 26.3 重画过的 sprite）
+# 依赖：vendor/refs/gui264（目标版本）、vendor/refs/gui1201（旧图集来源）、
+#       vendor/refs/gui1202（旧版 sprite 拆包，用于反查新版重画过的 sprite）
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BASE="$ROOT/jolicraft"
-OUT="$ROOT/dist/Jolicraft-16x-26.3.zip"
-NEW="$ROOT/vendor/refs/gui263"
+OUT="$ROOT/dist/Jolicraft-16x-26.4.zip"
+NEW="$ROOT/vendor/refs/gui264"
 OLD="$ROOT/vendor/refs/gui1201"
 BRIDGE="$ROOT/vendor/refs/gui1202"
 WORK="$ROOT/build/work"

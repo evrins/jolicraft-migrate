@@ -104,7 +104,7 @@ def migrate_tree(
 
         m = locate(atlases[src], sprite)
         if m.diff != 0 and bridge_gui is not None:
-            # 26.3 重画过的 sprite 在旧图集里找不到原样；改用它上一代拆包
+            # 新版重画过的 sprite 在旧图集里找不到原样；改用它上一代拆包
             # （1.20.2 的 gui/sprites）的原图去反查坐标——那份美术与 1.20.1
             # 图集是同一批像素，能精确命中，再回材质包同一格裁剪。
             bridge = bridge_gui / "sprites" / name

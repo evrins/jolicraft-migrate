@@ -7,10 +7,16 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-NEW_VER="${NEW_VER:-26.3}"          # 目标版本
+NEW_VER="${NEW_VER:-26.4}"          # 目标版本
 OLD_VER="${OLD_VER:-1.20.1}"        # Jolicraft 旧图集的来源版本
 BRIDGE_VER="${BRIDGE_VER:-1.20.2}"  # 旧图集拆成 sprite 后的第一个版本（基准坐标反查）
 SPOOKY_VER="${SPOOKY_VER:-1.14.4}"  # Spooky Jolicraft 旧图集的来源版本
+
+ref_dir() { echo "gui${1//./}"; }
+NEW_DIR="$(ref_dir "$NEW_VER")"
+OLD_DIR="$(ref_dir "$OLD_VER")"
+BRIDGE_DIR="$(ref_dir "$BRIDGE_VER")"
+SPOOKY_DIR="$(ref_dir "$SPOOKY_VER")"
 
 fetch_jar() {
   local ver="$1" out="$2"
@@ -37,13 +43,13 @@ echo "== 解包 gui 资源"
 for v in new old bridge spooky; do
   unzip -q -o "$TMP/$v.jar" "assets/minecraft/textures/gui/*" -d "$TMP/$v"
 done
-rm -rf "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201" \
-       "$ROOT/vendor/refs/gui1202" "$ROOT/vendor/refs/gui1144"
-cp -R "$TMP/new/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui263"
-cp -R "$TMP/old/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui1201"
-cp -R "$TMP/bridge/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui1202"
-cp -R "$TMP/spooky/assets/minecraft/textures/gui" "$ROOT/vendor/refs/gui1144"
+rm -rf "$ROOT/vendor/refs/$NEW_DIR" "$ROOT/vendor/refs/$OLD_DIR" \
+       "$ROOT/vendor/refs/$BRIDGE_DIR" "$ROOT/vendor/refs/$SPOOKY_DIR"
+cp -R "$TMP/new/assets/minecraft/textures/gui" "$ROOT/vendor/refs/$NEW_DIR"
+cp -R "$TMP/old/assets/minecraft/textures/gui" "$ROOT/vendor/refs/$OLD_DIR"
+cp -R "$TMP/bridge/assets/minecraft/textures/gui" "$ROOT/vendor/refs/$BRIDGE_DIR"
+cp -R "$TMP/spooky/assets/minecraft/textures/gui" "$ROOT/vendor/refs/$SPOOKY_DIR"
 
 echo "完成："
-du -sh "$ROOT/vendor/refs/gui263" "$ROOT/vendor/refs/gui1201" \
-      "$ROOT/vendor/refs/gui1202" "$ROOT/vendor/refs/gui1144"
+du -sh "$ROOT/vendor/refs/$NEW_DIR" "$ROOT/vendor/refs/$OLD_DIR" \
+      "$ROOT/vendor/refs/$BRIDGE_DIR" "$ROOT/vendor/refs/$SPOOKY_DIR"

@@ -2,7 +2,7 @@
 """Build the Jolicraft block gallery data.
 
 The gallery is a static page.  This script reads the two editable pack trees
-in the repository and the 26.3 vanilla client jar, resolves every
+in the repository and the 26.4 vanilla client jar, resolves every
 blockstate/model into triangles, packs the textures used by those models into
 one atlas per pack, and writes ``public/data/<pack>.js``.
 
@@ -38,23 +38,23 @@ DATA = HERE / "public" / "data"
 PACKS = {
     "jolicraft": {
         "root": ROOT / "jolicraft",
-        "version": "26.3",
+        "version": "26.4",
         "title": "Jolicraft",
-        "subtitle": "Minecraft 26.3 · 16×",
+        "subtitle": "Minecraft 26.4 · 16×",
         "accent": "#e2b45c",
-        "url": "https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar",
+        "url": "https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar",
     },
     "spooky": {
         "root": ROOT / "spookyjolicraft",
-        "version": "26.3",
+        "version": "26.4",
         "title": "Spooky Jolicraft",
-        "subtitle": "Minecraft 26.3 · 16×",
+        "subtitle": "Minecraft 26.4 · 16×",
         "accent": "#ef8a4c",
-        "url": "https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar",
+        "url": "https://piston-data.mojang.com/v1/objects/4c2bf9e253762186ec9d85a4583ace96caa2a82e/client.jar",
     },
 }
 
-# Block names are read from the official 26.3 language assets.  en_us ships in
+# Block names are read from the official 26.4 language assets.  en_us ships in
 # the client jar; every other locale is an object in the asset index.
 LANGUAGES = [
     ("zh_cn", "简体中文"),
@@ -68,7 +68,7 @@ LANGUAGES = [
     ("ru_ru", "Русский"),
     ("pt_br", "Português (BR)"),
 ]
-MC263_META_URL = "https://piston-meta.mojang.com/v1/packages/1b9e8c024b5f63994b6fe842d1adec0ea25bc264/26.3.json"
+MC264_META_URL = "https://piston-meta.mojang.com/v1/packages/f28593f100192e4ff35c66734d29aad86fc7afd8/26.4.json"
 LANG_DIR = CACHE / "lang"
 
 # Blocks whose appearance is not described by a plain JSON model, or that are
@@ -1510,14 +1510,14 @@ def finalize_block(raw: dict, atlas: Atlas) -> dict | None:
 
 def load_asset_index() -> dict | None:
     CACHE.mkdir(parents=True, exist_ok=True)
-    cache = CACHE / "assets-26.3.json"
+    cache = CACHE / "assets-26.4.json"
     if cache.is_file():
         try:
             return json.loads(cache.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             pass
     try:
-        meta = json.loads(urllib.request.urlopen(MC263_META_URL, timeout=60).read())
+        meta = json.loads(urllib.request.urlopen(MC264_META_URL, timeout=60).read())
         index = json.loads(urllib.request.urlopen(meta["assetIndex"]["url"], timeout=120).read())
         cache.write_text(json.dumps(index, separators=(",", ":")), encoding="utf-8")
         return index
